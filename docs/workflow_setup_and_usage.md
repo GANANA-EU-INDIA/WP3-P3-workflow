@@ -33,13 +33,23 @@ python -m pip install -r requirements.txt
 ```
 Setups using `uv` or `conda` are also possible.
 
+To use the Free Energy workflow, install `pmx` in the same venv:
+```bash
+git clone -b develop --depth=2 https://github.com/deGrootLab/pmx
+cd pmx
+git checkout develop # use the python 3 version
+pip install .
+```
+
+!!! info
+      For more info on how this environment is sourced before execution, see [`./wrapper/env_config_<cluster>.sh`](./wrapper/env_config_leonardo.sh). The venv name should match the workflow name (e.g., `md_env` for `md.py`) for automatic sourcing.
+
 ??? info "What if your cluster does not have nodes with internet connection?"
     Find the precise Python version and architecture. In the cluster, get:
     ```bash
     python --version
     uname -m
     ```
-
     Give the requirements and the system info, download locally (or in the machine with internet connection) the required wheels:
     ```bash
     pip download -d index \
