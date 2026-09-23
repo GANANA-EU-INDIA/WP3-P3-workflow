@@ -60,11 +60,7 @@ def remove_heteratom(pdb_original, pdb_protein_only) -> None:
 
 @binary(
     binary=GMXBIN_NAME,
-<<<<<<< HEAD
     args="pdb2gmx -f {{protein}} -o {{structure}} -p {{topology}} -ignh -ff {{ff}} -water {{water}} -ter -merge all < {{select}}",
-=======
-    args="pdb2gmx -f {{protein}} -o {{structure}} -p {{topology}} -ignh -ff {{ff}} -water {{water}} -merge all < {{select}}",
->>>>>>> 836baef (change in inputs: prepare for modelling outputs to be the MD inputs)
 )
 @task(
     protein=FILE_IN,
