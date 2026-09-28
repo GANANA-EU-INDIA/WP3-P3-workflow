@@ -20,20 +20,6 @@ GMXBIN_NAME = os.environ["GMXBIN_NAME"]
 OPENMP_THREADS = 8
 
 
-parser = argparse.ArgumentParser()
-parser.add_argument(
-    "--dataset",
-    "-d",
-    type=str,
-    required=True,
-    help="Dataset absolute path with GRO files, MDP files and precomputed topologies",
-)
-parser.add_argument(
-    "--output", "-o", type=str, required=True, help="Output absolute path"
-)
-args = parser.parse_args()
-
-
 # =========== ====================== =========== #
 # ===========          TASKS         =========== #
 # =========== ====================== =========== #
@@ -77,6 +63,19 @@ from md import npt, npt_preprocess  # noqa: E402
 # =========== WORKFLOW SPECIFICATION =========== #
 # =========== ====================== =========== #
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--dataset",
+        "-d",
+        type=str,
+        required=True,
+        help="Dataset absolute path with GRO files, MDP files and precomputed topologies",
+    )
+    parser.add_argument(
+        "--output", "-o", type=str, required=True, help="Output absolute path"
+    )
+    args = parser.parse_args()
+
     dataset = args.dataset
     output_dir = args.output
 
@@ -88,34 +87,38 @@ def main() -> None:
     if not output_dir.exists():
         output_dir.mkdir(parents=True, exist_ok=True)
 
-    protein_dirs = [d for d in dataset.iterdir() if d.is_dir()]
-    print(f"Protein directories found:\n{protein_dirs}")
+    input_dirs = [d for d in dataset.iterdir() if d.is_dir()]
+    print(f"Input directories found:\n{input_dirs}")
 
-    for protein_dir in protein_dirs:
-        gro_files = list(protein_dir.glob("*.gro"))
+    for input_dir in input_dirs:
+        # create sub-directory for each protein
+        output_subdir = output_dir / input_dir.name
+        output_subdir.mkdir(parents=True, exist_ok=True)
+
+        gro_files = list(input_dir.glob("*.gro"))
         if not gro_files:
-            print(f"No .gro files in {protein_dir}, skipping.")
+            print(f"No .gro files in {input_dir}, skipping.")
             continue
         gro = gro_files[0]  # first .gro per directory
         print(f"gro file used: {str(gro)}")
 
         # create sub-directory for each protein
-        output_subdir = output_dir / protein_dir.name
+        output_subdir = output_dir / input_dir.name
         output_subdir.mkdir(parents=True, exist_ok=True)
 
         # +++++++++++ Mutation
-        ff = "charmm36-jul2022"
-        mutation_list = str(protein_dir / "mutation_list.txt")
+        ff = "charmm36m-mut"
+        mutation_list = str(input_dir / "mutation_list.txt")
         mutant_gro = str(output_subdir / "mutant.gro")
         mutate(str(gro), mutation_list, mutant_gro, ff=ff)
 
         # +++++++++++ Generate Hybrid Topology
-        input_topology = str(protein_dir / "topology.top")
+        input_topology = str(input_dir / "topology.top")
         hybrid_topology = str(output_subdir / "hybrid.top")
         generate_hybrid_topology(input_topology, hybrid_topology, ff=ff)
 
         # +++++++++++ Production run
-        awh_mdp = str(dataset / "fep_awh_alchemical.mdp")
+        awh_mdp = str(input_dir / "fep_awh_alchemical.mdp")
         awh_tpr = str(output_subdir / "awh.tpr")
         npt_preprocess(
             npt_mdp=awh_mdp,

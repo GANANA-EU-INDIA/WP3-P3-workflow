@@ -1,10 +1,10 @@
 CLUSTERNAME = leonardo
 # Prefer absolute paths
-INPUT_DIR = $(shell pwd)/examples/from_modelling/input
-OUTPUT_DIR = $(shell pwd)/examples/from_modelling/output
+INPUT_DIR = $(shell pwd)/examples/free_energy/input
+OUTPUT_DIR = $(shell pwd)/examples/free_energy/output
 NODES = 1
 CPUS_PER_NODE = 32
-EXEC_TIME = 60
+EXEC_TIME = 15
 GRES_GPUS = 2
 
 WORKFLOWS := $(basename $(notdir $(wildcard workflow/*.py)))
