@@ -3,10 +3,12 @@ import os
 import sys
 from pathlib import Path
 
+import MDAnalysis as mda
 from pycompss.api.binary import binary
-from pycompss.api.mpi import mpi
-from pycompss.api.parameter import FILE_IN, FILE_INOUT, FILE_OUT, IN
+from pycompss.api.parameter import FILE_IN, FILE_OUT, DIRECTORY_OUT
 from pycompss.api.task import task
+
+from scripts.alanine_scan import find_peptide_residues, alanine_scan_targets, write_mutation_files  # noqa
 
 # =========== ====================== =========== #
 # ===========     GLOBAL VARIABLES   =========== #
@@ -49,6 +51,25 @@ def generate_hybrid_topology(topology_in, topology_out, ff) -> None:
     Post-process topology to add morphing parameters for alchemical mutation.
     """
     pass
+
+
+@task(structure_gro=FILE_IN, structure_pdb=FILE_IN, outdir=DIRECTORY_OUT)
+def write_mutation_lists(structure_gro=None, structure_pdb=None, outdir=None):
+    """List of residues of the pepetide to be mutated in ALA
+
+    The code identifies the peptide in the topo file (and gro) and
+    select the RES ID that need to be mutated for an ALA scan. Criterions:
+        - no anchors
+        - no mutation for ALA, GRO, PRO
+        - peptide as the shortest chain in the gro file
+    Topology file is assumed to have residues in the same order as the gro.
+    """
+    # Find res indexex in the gro file for peptide
+    peptide = find_peptide_residues(structure_pdb, structure_gro)
+    targets = alanine_scan_targets(peptide)
+    paths = write_mutation_files([targets[0]], outdir) # TODO: currently only the first residue is mutated
+
+    print(f"Mutation lists paths: {paths}")
 
 
 # Ensure parent directory (md/) is on sys.path for sibling module imports
@@ -96,15 +117,20 @@ def main() -> None:
         output_subdir.mkdir(parents=True, exist_ok=True)
 
         gro_files = list(input_dir.glob("*.gro"))
-        if not gro_files:
-            print(f"No .gro files in {input_dir}, skipping.")
+        pdb_files = list(input_dir.glob("*.pdb"))
+        if not gro_files or not pdb_files:
+            print(f"No .gro or pdb files in {input_dir}, skipping.")
             continue
         gro = gro_files[0]  # first .gro per directory
-        print(f"gro file used: {str(gro)}")
+        pdb = pdb_files[0]  # first .gro per directory
+        print(f"Files used:\nGro: {str(gro)}\nPDB: {str(pdb)}")
 
         # create sub-directory for each protein
         output_subdir = output_dir / input_dir.name
         output_subdir.mkdir(parents=True, exist_ok=True)
+
+        # ALANINE SCAN
+        write_mutation_lists(gro, pdb, output_subdir)
 
         # +++++++++++ Mutation
         ff = "charmm36m-mut"
