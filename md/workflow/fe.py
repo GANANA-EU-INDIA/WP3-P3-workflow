@@ -17,7 +17,7 @@ GMXBIN_NAME = os.environ["GMXBIN_NAME"]
 
 # Arguments to control OpenMP threads etc.
 # NOTE: it can be changed in the Worflow, placed here for convinience
-OPENMP_THREADS = 8
+OPENMP_THREADS = os.environ.get("OMP_NUM_THREADS", "1")
 
 
 # =========== ====================== =========== #
