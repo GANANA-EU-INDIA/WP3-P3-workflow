@@ -5,3 +5,5 @@ pyyaml
 rocrate
 pytz
 pdb-tools
+mdanalysis
+matplotlib
