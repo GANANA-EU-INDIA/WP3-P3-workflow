@@ -7,7 +7,7 @@ examples/*/input/*.itp
 examples/*/input/*.top
 examples/*/input/*.gro
 
-*/__pycache__/
+**/__pycache__/
 
 compss*
 App_Profile.json
