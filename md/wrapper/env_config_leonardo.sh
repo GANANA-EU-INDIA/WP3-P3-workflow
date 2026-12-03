@@ -5,7 +5,7 @@
 # These usually tend to remain unchanged between runs.
 # Those that change between different execution of the
 # workflow are handled by the Makefile/submit_workflow
-ACCOUNT=GNANA_IMM_PRED
+ACCOUNT=EUHPC_D42_025
 QUEUE=boost_usr_prod
 QOS=boost_qos_dbg
 
